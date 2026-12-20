@@ -35,6 +35,19 @@ test('fileReaderX.readFile reads Blob as text successfully', async () => {
   assert.equal(result.type, 'text/plain');
 });
 
+test('fileReaderX.readFile reads Blob as ArrayBuffer successfully', async () => {
+  const blob = new Blob(['ArrayBuffer Test'], { type: 'text/plain' });
+  const result = await fileReaderX.readFile(blob, 'readAsArrayBuffer');
+  assert.ok(result.data instanceof ArrayBuffer);
+  assert.equal(new TextDecoder().decode(result.data), 'ArrayBuffer Test');
+});
+
+test('fileReaderX.readFile reads Blob as Binary String successfully', async () => {
+  const blob = new Blob(['Binary Test'], { type: 'text/plain' });
+  const result = await fileReaderX.readFile(blob, 'readAsBinaryString');
+  assert.equal(result.data, 'Binary Test');
+});
+
 test('fileReaderX.readFile reads Blob as Data URL successfully', async () => {
   const blob = new Blob(['Test Data URL'], { type: 'text/plain' });
   const result = await fileReaderX.readFile(blob, 'readAsDataURL');
@@ -50,3 +63,15 @@ test('fileReaderX.readFilesInputData handles array of Blobs', async () => {
   assert.equal((results as any[])[0].data, 'Alpha');
   assert.equal((results as any[])[1].data, 'Beta');
 });
+
+test('fileReaderX.readFilesInputData rejects cleanly when document is unavailable for string id', async () => {
+  await assert.rejects(
+    async () => {
+      await fileReaderX.readAsText('single-file-input');
+    },
+    {
+      message: 'document is not available in this environment.'
+    }
+  );
+});
+

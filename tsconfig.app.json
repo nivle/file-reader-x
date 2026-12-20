@@ -5,7 +5,7 @@
     "types": [],
     "paths": {
       "file-reader-x": [
-        "projects/file-reader-x/src/public-api.ts"
+        "./projects/file-reader-x/src/public-api.ts"
       ]
     }
   },

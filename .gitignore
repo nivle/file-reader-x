@@ -2,6 +2,7 @@
 
 # compiled output
 /dist
+/projects/*/dist
 /tmp
 /out-tsc
 # Only exists if Bazel was run
@@ -46,5 +47,8 @@ testem.log
 # System Files
 .DS_Store
 Thumbs.db
-.aistudio
+# AI Studio
+.aistudio/
+public/assets/aistudio/
+/metadata.json
 .playwright-cli

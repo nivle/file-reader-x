@@ -3,41 +3,29 @@
     "version": "0.0.0",
     "scripts": {
         "ng": "ng",
-        "dev": "ng serve file-reader-x-demo --host 0.0.0.0 --port 3000 --disable-host-check",
-        "start": "ng serve file-reader-x-demo --host 0.0.0.0 --port 3000 --disable-host-check",
-        "build": "ng build file-reader-x-demo",
+        "dev": "ng build file-reader-x && ng serve file-reader-x-demo --host 0.0.0.0 --port 3000",
+        "start": "ng build file-reader-x && ng serve file-reader-x-demo --host 0.0.0.0 --port 3000",
+        "build": "ng build file-reader-x && ng build file-reader-x-demo",
         "build:lib": "ng build file-reader-x",
         "watch": "ng build file-reader-x --watch --configuration development",
-        "test": "ng test",
+        "test": "tsc -p projects/file-reader-x/tsconfig.test.json && node --test out-tsc/test/file-reader-x.service.test.js",
         "lint": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p projects/file-reader-x/tsconfig.lib.json"
     },
     "private": true,
     "dependencies": {
-        "@angular/animations": "^19.2.0",
-        "@angular/common": "^19.2.0",
-        "@angular/compiler": "^19.2.0",
-        "@angular/core": "^19.2.0",
-        "@angular/forms": "^19.2.0",
-        "@angular/platform-browser": "^19.2.0",
-        "@angular/platform-browser-dynamic": "^19.2.0",
-        "@angular/router": "^19.2.0",
-        "rxjs": "~7.8.0",
-        "tslib": "^2.8.0",
-        "zone.js": "~0.15.0"
+        "@angular/common": "^22.3.4",
+        "@angular/compiler": "^22.3.4",
+        "@angular/core": "^22.3.4",
+        "@angular/platform-browser": "^22.3.4",
+        "rxjs": "~7.8.2",
+        "tslib": "^2.9.1",
+        "zone.js": "~0.16.4"
     },
     "devDependencies": {
-        "@angular-devkit/build-angular": "^19.2.0",
-        "@angular/cli": "^19.2.0",
-        "@angular/compiler-cli": "^19.2.0",
-        "@types/jasmine": "~5.1.0",
-        "@types/node": "^22.0.0",
-        "jasmine-core": "~5.5.0",
-        "karma": "~6.4.0",
-        "karma-chrome-launcher": "~3.2.0",
-        "karma-coverage": "~2.2.0",
-        "karma-jasmine": "~5.1.0",
-        "karma-jasmine-html-reporter": "~2.1.0",
-        "ng-packagr": "^19.2.0",
-        "typescript": "~5.7.2"
+        "@angular/build": "^22.3.2",
+        "@angular/cli": "^22.3.2",
+        "@angular/compiler-cli": "^22.3.4",
+        "@types/node": "^22.20.8",
+        "typescript": "~6.0.3"
     }
 }

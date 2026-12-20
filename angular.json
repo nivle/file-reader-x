@@ -10,7 +10,7 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:application",
+          "builder": "@angular/build:application",
           "options": {
             "outputPath": "dist/file-reader-x-demo",
             "index": "src/index.html",
@@ -38,7 +38,10 @@
           "defaultConfiguration": "production"
         },
         "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "allowedHosts": true
+          },
           "configurations": {
             "production": {
               "buildTarget": "file-reader-x-demo:build:production"
@@ -58,27 +61,22 @@
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
-            "project": "projects/file-reader-x/ng-package.json"
+            "outputPath": "projects/file-reader-x/dist",
+            "tsConfig": "projects/file-reader-x/tsconfig.lib.prod.json"
           },
           "configurations": {
             "production": {
-              "tsConfig": "projects/file-reader-x/tsconfig.lib.prod.json"
+              "tsConfig": "projects/file-reader-x/tsconfig.lib.prod.json",
+              "compilationMode": "partial"
             },
             "development": {
-              "tsConfig": "projects/file-reader-x/tsconfig.lib.json"
+              "tsConfig": "projects/file-reader-x/tsconfig.lib.json",
+              "compilationMode": "full"
             }
           },
           "defaultConfiguration": "production"
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "projects/file-reader-x/src/test.ts",
-            "tsConfig": "projects/file-reader-x/tsconfig.spec.json",
-            "karmaConfig": "projects/file-reader-x/karma.conf.js"
-          }
         }
       }
     }

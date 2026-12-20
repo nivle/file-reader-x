@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ViewChild } from '@angular/core';
 import { fileReaderX, FileReaderXComponent } from 'file-reader-x';
 
 type ImportMode = 'js' | 'cjs' | 'esm' | 'angular';
@@ -15,7 +15,8 @@ interface ConsoleLogItem {
 
 @Component({
   selector: 'app-root',
-  standalone: false,
+  standalone: true,
+  imports: [FileReaderXComponent],
   template: `
     <div style="min-height: 100vh; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; color: #0f172a; padding: 24px 16px;">
       <main style="max-width: 960px; margin: 0 auto;">
@@ -36,7 +37,7 @@ interface ConsoleLogItem {
                 v3.2.0
               </span>
               <span style="font-size: 13px; font-weight: 500; background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 6px;">
-                Angular 19 Ready
+                Angular 22 Ready
               </span>
             </div>
           </div>
@@ -140,14 +141,15 @@ interface ConsoleLogItem {
               </div>
 
               <div style="display: flex; gap: 8px; align-items: center;">
-                <a
-                  *ngIf="currentStackBlitzUrl"
-                  [href]="currentStackBlitzUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style="display: inline-flex; align-items: center; gap: 4px; background: #0284c7; color: #ffffff; text-decoration: none; border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500;">
-                  ⚡ Open on StackBlitz
-                </a>
+                @if (currentStackBlitzUrl) {
+                  <a
+                    [href]="currentStackBlitzUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="display: inline-flex; align-items: center; gap: 4px; background: #0284c7; color: #ffffff; text-decoration: none; border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500;">
+                    ⚡ Open on StackBlitz
+                  </a>
+                }
                 <button
                   type="button"
                   (click)="copyActiveCode()"
@@ -259,9 +261,11 @@ interface ConsoleLogItem {
               </div>
 
               <!-- Error message if any -->
-              <div *ngIf="errorMessage" style="margin-bottom: 16px; padding: 10px 14px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 6px; font-size: 13px;">
-                {{ errorMessage }}
-              </div>
+              @if (errorMessage) {
+                <div style="margin-bottom: 16px; padding: 10px 14px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 6px; font-size: 13px;">
+                  {{ errorMessage }}
+                </div>
+              }
 
               <!-- On-screen Console Output Area -->
               <div style="background: #0f172a; border-radius: 6px; overflow: hidden; border: 1px solid #334155;">
@@ -283,14 +287,18 @@ interface ConsoleLogItem {
                 </div>
 
                 <div style="padding: 12px; max-height: 280px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.6;">
-                  <div *ngIf="consoleLogs.length === 0" style="color: #64748b; font-style: italic; padding: 12px 0; text-align: center;">
-                    No console logs yet. Select a file or click "Load & Run All" above to see results.
-                  </div>
-                  <div *ngFor="let item of consoleLogs" style="margin-bottom: 6px; display: flex; gap: 8px; align-items: flex-start; word-break: break-all;">
-                    <span style="color: #64748b; flex-shrink: 0;">{{ item.time }}</span>
-                    <span style="color: #38bdf8; font-weight: 600; flex-shrink: 0;">{{ item.method }}:</span>
-                    <span style="color: #f1f5f9;">{{ item.output }}</span>
-                  </div>
+                  @if (consoleLogs.length === 0) {
+                    <div style="color: #64748b; font-style: italic; padding: 12px 0; text-align: center;">
+                      No console logs yet. Select a file or click "Load & Run All" above to see results.
+                    </div>
+                  }
+                  @for (item of consoleLogs; track item.id) {
+                    <div style="margin-bottom: 6px; display: flex; gap: 8px; align-items: flex-start; word-break: break-all;">
+                      <span style="color: #64748b; flex-shrink: 0;">{{ item.time }}</span>
+                      <span style="color: #38bdf8; font-weight: 600; flex-shrink: 0;">{{ item.method }}:</span>
+                      <span style="color: #f1f5f9;">{{ item.output }}</span>
+                    </div>
+                  }
                 </div>
               </div>
 
@@ -305,7 +313,7 @@ interface ConsoleLogItem {
     </div>
   `
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements AfterViewInit {
   @ViewChild('reader') reader!: FileReaderXComponent;
 
   importMode: ImportMode = 'js';
@@ -319,15 +327,17 @@ export class AppComponent implements OnInit {
   consoleLogs: ConsoleLogItem[] = [];
   private logCounter = 0;
 
-  ngOnInit(): void {
+  ngAfterViewInit(): void {
     // Bind to window.fileReaderX for JS example compatibility if window exists
     if (typeof window !== 'undefined') {
       (window as any).fileReaderX = fileReaderX;
     }
 
     // Pre-populate with sample files so it works right out of the box
-    this.loadSampleSingleFile();
-    this.loadSampleMultipleFiles();
+    setTimeout(() => {
+      this.loadSampleSingleFile();
+      this.loadSampleMultipleFiles();
+    });
   }
 
   setImportMode(mode: ImportMode): void {
@@ -556,17 +566,18 @@ export class DemoComponent {
   copyActiveCode(): void {
     const code = this.currentDisplayCode;
     if (navigator?.clipboard) {
-      navigator.clipboard.writeText(code);
-      this.copyBtnText = 'Copied!';
-      setTimeout(() => {
-        this.copyBtnText = 'Copy Code';
-      }, 2000);
+      navigator.clipboard.writeText(code).then(() => {
+        this.copyBtnText = 'Copied!';
+        setTimeout(() => {
+          this.copyBtnText = 'Copy Code';
+        }, 2000);
+      }).catch(() => {});
     }
   }
 
   copyText(text: string): void {
     if (navigator?.clipboard) {
-      navigator.clipboard.writeText(text);
+      navigator.clipboard.writeText(text).catch(() => {});
     }
   }
 

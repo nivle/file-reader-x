@@ -20,7 +20,13 @@ export type FileReadMethod =
   | 'readAsDataURL'
   | 'readAsText';
 
-export type FileReaderXInput = string | Blob | File | FileList | Array<Blob | File>;
+export type FileReaderXInput =
+  | string
+  | HTMLInputElement
+  | Blob
+  | File
+  | FileList
+  | Array<Blob | File>;
 
 export interface FileReaderXResult {
   data: string | ArrayBuffer | null;
@@ -29,6 +35,16 @@ export interface FileReaderXResult {
   size: number;
   type: string;
   webkitRelativePath?: string;
+}
+
+function arrayBufferToBinaryString(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return binary;
 }
 
 @Injectable({
@@ -54,18 +70,18 @@ export class FileReaderXService {
           data = await file.arrayBuffer();
         } else if (readFileAs === 'readAsDataURL') {
           const ab = await file.arrayBuffer();
-          const nodeBuffer = (globalThis as any).Buffer;
+          const nodeBuffer = (globalThis as { Buffer?: { from: (b: ArrayBuffer) => { toString: (enc: string) => string } } }).Buffer;
           const base64 = nodeBuffer
             ? nodeBuffer.from(ab).toString('base64')
-            : btoa(String.fromCharCode(...new Uint8Array(ab)));
+            : btoa(arrayBufferToBinaryString(ab));
           const mime = file.type || 'application/octet-stream';
           data = `data:${mime};base64,${base64}`;
         } else if (readFileAs === 'readAsBinaryString') {
           const ab = await file.arrayBuffer();
-          const nodeBuffer = (globalThis as any).Buffer;
+          const nodeBuffer = (globalThis as { Buffer?: { from: (b: ArrayBuffer) => { toString: (enc: string) => string } } }).Buffer;
           data = nodeBuffer
             ? nodeBuffer.from(ab).toString('binary')
-            : String.fromCharCode(...new Uint8Array(ab));
+            : arrayBufferToBinaryString(ab);
         }
 
         return {
@@ -127,6 +143,9 @@ export class FileReaderXService {
     let resolvedInput: Blob | File | Array<Blob | File>;
 
     if (typeof filesInputData === 'string') {
+      if (typeof document === 'undefined') {
+        return Promise.reject(new Error('document is not available in this environment.'));
+      }
       const inputElement = document.getElementById(filesInputData) as HTMLInputElement | null;
       if (!inputElement) {
         return Promise.reject(new Error(`Input element with id "${filesInputData}" was not found.`));
@@ -136,6 +155,14 @@ export class FileReaderXService {
         return Promise.reject(new Error(`No files selected in input "#${filesInputData}".`));
       }
       resolvedInput = inputElement.multiple || inputElement.hasAttribute('multiple')
+        ? Array.from(files)
+        : files[0];
+    } else if (this.isHTMLInputElement(filesInputData)) {
+      const files = filesInputData.files;
+      if (!files || files.length === 0) {
+        return Promise.reject(new Error('No files selected in the provided input element.'));
+      }
+      resolvedInput = filesInputData.multiple || filesInputData.hasAttribute('multiple')
         ? Array.from(files)
         : files[0];
     } else if (this.isFileList(filesInputData)) {
@@ -155,6 +182,10 @@ export class FileReaderXService {
 
   private isFileList(value: unknown): value is FileList {
     return typeof FileList !== 'undefined' && value instanceof FileList;
+  }
+
+  private isHTMLInputElement(value: unknown): value is HTMLInputElement {
+    return typeof HTMLInputElement !== 'undefined' && value instanceof HTMLInputElement;
   }
 }
 
