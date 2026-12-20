@@ -146,9 +146,9 @@ async function executeMultipleFilesInputFunctions(){
 <input id="multiple-files-input" type="file" multiple />
 ```
 
-**`index.js`**
+**`index.js`** (standalone ESM without Angular — if `@angular/core` is installed, you can also import from `'file-reader-x'`)
 ```javascript
-import { fileReaderX } from 'file-reader-x';
+import { fileReaderX } from 'file-reader-x/dist/file-reader-x-esm.js';
 
 let singleFileInput = document.getElementById("single-file-input");
 let multipleFilesInput = document.getElementById("multiple-files-input");
@@ -214,6 +214,7 @@ import { FileReaderXComponent } from 'file-reader-x';
 
 @Component({
   selector: 'app-demo',
+  imports: [FileReaderXComponent],
   templateUrl: './app.component.html'
 })
 export class DemoComponent {
@@ -249,6 +250,10 @@ The library provides both object and individual function access:
 `target` can be:
 - An input element's ID string (e.g., `'single-file-input'`)
 - An `HTMLInputElement`
-- A `File` object
-- An array of `File` objects (`File[]`)
+- A `File` or `Blob` object
+- An array of `File` / `Blob` objects (`Array<File | Blob>`)
 - A `FileList`
+
+### Compatibility
+- **Vanilla JS / CommonJS / standalone ESM:** No framework required (browser or Node.js).
+- **Angular:** Supports Angular 19–22 via `FileReaderXComponent`, `FileReaderXService`, or `FileReaderXModule`.

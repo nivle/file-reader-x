@@ -34,7 +34,7 @@ interface ConsoleLogItem {
             </div>
             <div style="display: flex; gap: 8px;">
               <span style="font-size: 13px; font-weight: 500; background: #e2e8f0; color: #334155; padding: 4px 10px; border-radius: 6px;">
-                v3.2.0
+                v3.2.1
               </span>
               <span style="font-size: 13px; font-weight: 500; background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 6px;">
                 Angular 22 Ready
@@ -495,7 +495,7 @@ async function executeMultipleFilesInputFunctions(){
 }`;
 
       case 'esm':
-        return `import { fileReaderX } from 'file-reader-x';
+        return `import { fileReaderX } from 'file-reader-x/dist/file-reader-x-esm.js';
 
 let singleFileInput = document.getElementById("single-file-input");
 let multipleFilesInput = document.getElementById("multiple-files-input");
@@ -541,6 +541,7 @@ import { FileReaderXComponent } from 'file-reader-x';
 
 @Component({
   selector: 'app-demo',
+  imports: [FileReaderXComponent],
   templateUrl: './app.component.html'
 })
 export class DemoComponent {

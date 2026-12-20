@@ -5,8 +5,8 @@
         "ng": "ng",
         "dev": "ng serve file-reader-x-demo",
         "start": "ng serve file-reader-x-demo",
-        "build": "ng build file-reader-x && ng build file-reader-x-demo",
-        "build:lib": "ng build file-reader-x",
+        "build": "ng build file-reader-x && node scripts/finalize-lib.mjs && ng build file-reader-x-demo",
+        "build:lib": "ng build file-reader-x && node scripts/finalize-lib.mjs",
         "watch": "ng build file-reader-x --watch --configuration development",
         "test": "tsc -p projects/file-reader-x/tsconfig.test.json && node --test out-tsc/test/file-reader-x.service.test.js",
         "lint": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p projects/file-reader-x/tsconfig.lib.json"
