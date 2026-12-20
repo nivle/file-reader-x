@@ -12,39 +12,44 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { Component, OnInit } from '@angular/core';
-import { FileReaderXService } from './file-reader-x.service';
+import { Component } from '@angular/core';
+import {
+  FileReaderXInput,
+  FileReaderXResult,
+  FileReaderXService
+} from './file-reader-x.service';
 
 @Component({
-    selector: 'lib-file-reader-x',
-    template: `
-    <p>
-      file-reader-x works!
-    </p>
-  `,
-    styles: [
-    ]
+  selector: 'lib-file-reader-x',
+  standalone: true,
+  template: `<ng-content></ng-content>`,
+  styles: []
 })
-export class FileReaderXComponent implements OnInit {
+export class FileReaderXComponent {
+  constructor(private fileReaderXService: FileReaderXService) {}
 
-    constructor(private fileReaderXService: FileReaderXService) { }
+  public readAsArrayBuffer(
+    filesInputData: FileReaderXInput
+  ): Promise<FileReaderXResult | FileReaderXResult[]> {
+    return this.fileReaderXService.readFilesInputData(filesInputData, 'readAsArrayBuffer');
+  }
 
-    ngOnInit(): void {
-    }
+  public readAsBinaryString(
+    filesInputData: FileReaderXInput
+  ): Promise<FileReaderXResult | FileReaderXResult[]> {
+    return this.fileReaderXService.readFilesInputData(filesInputData, 'readAsBinaryString');
+  }
 
-    public readAsArrayBuffer(filesInputData: string | Blob | Blob[]) {
-        return this.fileReaderXService.readFilesInputData(filesInputData, "readAsArrayBuffer");
-    }
+  public readAsDataURL(
+    filesInputData: FileReaderXInput
+  ): Promise<FileReaderXResult | FileReaderXResult[]> {
+    return this.fileReaderXService.readFilesInputData(filesInputData, 'readAsDataURL');
+  }
 
-    public readAsBinaryString(filesInputData: string | Blob | Blob[]) {
-        return this.fileReaderXService.readFilesInputData(filesInputData, "readAsBinaryString");
-    }
-
-    public readAsDataURL(filesInputData: string | Blob | Blob[]) {
-        return this.fileReaderXService.readFilesInputData(filesInputData, "readAsDataURL");
-    }
-
-    public readAsText(filesInputData: string | Blob | Blob[], encoding = "utf-8") {
-        return this.fileReaderXService.readFilesInputData(filesInputData, "readAsText", encoding);
-    }
+  public readAsText(
+    filesInputData: FileReaderXInput,
+    encoding = 'utf-8'
+  ): Promise<FileReaderXResult | FileReaderXResult[]> {
+    return this.fileReaderXService.readFilesInputData(filesInputData, 'readAsText', encoding);
+  }
 }

@@ -14,57 +14,189 @@
 
 import { Injectable } from '@angular/core';
 
+export type FileReadMethod =
+  | 'readAsArrayBuffer'
+  | 'readAsBinaryString'
+  | 'readAsDataURL'
+  | 'readAsText';
+
+export type FileReaderXInput = string | Blob | File | FileList | Array<Blob | File>;
+
+export interface FileReaderXResult {
+  data: string | ArrayBuffer | null;
+  lastModified?: number;
+  name?: string;
+  size: number;
+  type: string;
+  webkitRelativePath?: string;
+}
+
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class FileReaderXService {
+  public readFile(
+    file: Blob | File,
+    readFileAs: FileReadMethod = 'readAsDataURL',
+    encoding = 'utf-8'
+  ): Promise<FileReaderXResult> {
+    if (!file || !(file instanceof Blob)) {
+      return Promise.reject(new Error('Expected a valid File or Blob to read.'));
+    }
 
-    constructor() { }
+    if (typeof FileReader === 'undefined') {
+      const fileMeta = file as Partial<File>;
+      return (async () => {
+        let data: string | ArrayBuffer | null = null;
+        if (readFileAs === 'readAsText') {
+          data = await file.text();
+        } else if (readFileAs === 'readAsArrayBuffer') {
+          data = await file.arrayBuffer();
+        } else if (readFileAs === 'readAsDataURL') {
+          const ab = await file.arrayBuffer();
+          const nodeBuffer = (globalThis as any).Buffer;
+          const base64 = nodeBuffer
+            ? nodeBuffer.from(ab).toString('base64')
+            : btoa(String.fromCharCode(...new Uint8Array(ab)));
+          const mime = file.type || 'application/octet-stream';
+          data = `data:${mime};base64,${base64}`;
+        } else if (readFileAs === 'readAsBinaryString') {
+          const ab = await file.arrayBuffer();
+          const nodeBuffer = (globalThis as any).Buffer;
+          data = nodeBuffer
+            ? nodeBuffer.from(ab).toString('binary')
+            : String.fromCharCode(...new Uint8Array(ab));
+        }
 
-    public readFile(file: Blob, readFileAs: string = "readAsDataURL", encoding: string = "utf-8"): Promise<any> {
-        return new Promise(resolve => {
-            let fileReader = new FileReader();
+        return {
+          data,
+          lastModified: fileMeta.lastModified,
+          name: fileMeta.name,
+          size: file.size,
+          type: file.type,
+          webkitRelativePath: fileMeta.webkitRelativePath
+        };
+      })();
+    }
 
-            fileReader.onload = event => {
-                let updatedFile: any = file;
-                updatedFile.data = event.target?.result;
-                resolve(updatedFile);
-            };
+    return new Promise((resolve, reject) => {
+      const fileReader = new FileReader();
 
-            switch (readFileAs) {
-                case "readAsArrayBuffer":
-                    fileReader.readAsArrayBuffer(file);
-                    break;
-                case "readAsBinaryString":
-                    fileReader.readAsBinaryString(file);
-                    break;
-                case "readAsDataURL":
-                    fileReader.readAsDataURL(file);
-                    break;
-                case "readAsText":
-                    fileReader.readAsText(file, encoding);
-                    break;
-            }
+      fileReader.onload = (event) => {
+        const fileMeta = file as Partial<File>;
+        resolve({
+          data: event.target?.result ?? null,
+          lastModified: fileMeta.lastModified,
+          name: fileMeta.name,
+          size: file.size,
+          type: file.type,
+          webkitRelativePath: fileMeta.webkitRelativePath
         });
+      };
+
+      fileReader.onerror = () => {
+        reject(fileReader.error ?? new Error('Failed to read file.'));
+      };
+
+      fileReader.onabort = () => {
+        reject(new Error('File reading was aborted.'));
+      };
+
+      switch (readFileAs) {
+        case 'readAsArrayBuffer':
+          fileReader.readAsArrayBuffer(file);
+          break;
+        case 'readAsBinaryString':
+          fileReader.readAsBinaryString(file);
+          break;
+        case 'readAsDataURL':
+          fileReader.readAsDataURL(file);
+          break;
+        case 'readAsText':
+          fileReader.readAsText(file, encoding);
+          break;
+      }
+    });
+  }
+
+  public readFilesInputData(
+    filesInputData: FileReaderXInput = [],
+    readFileAs: FileReadMethod = 'readAsDataURL',
+    encoding = 'utf-8'
+  ): Promise<FileReaderXResult | FileReaderXResult[]> {
+    let resolvedInput: Blob | File | Array<Blob | File>;
+
+    if (typeof filesInputData === 'string') {
+      const inputElement = document.getElementById(filesInputData) as HTMLInputElement | null;
+      if (!inputElement) {
+        return Promise.reject(new Error(`Input element with id "${filesInputData}" was not found.`));
+      }
+      const files = inputElement.files;
+      if (!files || files.length === 0) {
+        return Promise.reject(new Error(`No files selected in input "#${filesInputData}".`));
+      }
+      resolvedInput = inputElement.multiple || inputElement.hasAttribute('multiple')
+        ? Array.from(files)
+        : files[0];
+    } else if (this.isFileList(filesInputData)) {
+      resolvedInput = Array.from(filesInputData);
+    } else {
+      resolvedInput = filesInputData;
     }
 
-    public readFilesInputData(filesInputData: any = [], readFileAs: string = "readAsDataURL", encoding: string = "utf-8") {
-        if (typeof filesInputData === "string") {
-            let inputElement: any = document.getElementById(filesInputData);
-
-            if (inputElement.hasAttribute("multiple")) {
-                filesInputData = Array.from(inputElement.files);
-            } else {
-                filesInputData = inputElement.files[0];
-            }
-        }
-
-        if (Array.isArray(filesInputData)) {
-            return Promise.all(filesInputData.map(file => {
-                return this.readFile(file, readFileAs, encoding);
-            }));
-        } else {
-            return this.readFile(filesInputData, readFileAs, encoding);
-        }
+    if (Array.isArray(resolvedInput)) {
+      return Promise.all(
+        resolvedInput.map((file) => this.readFile(file, readFileAs, encoding))
+      );
     }
+
+    return this.readFile(resolvedInput, readFileAs, encoding);
+  }
+
+  private isFileList(value: unknown): value is FileList {
+    return typeof FileList !== 'undefined' && value instanceof FileList;
+  }
+}
+
+// Standalone service instance used for non-Angular direct ESM / CJS / Vanilla JS imports
+const defaultFileReaderXService = new FileReaderXService();
+
+export const fileReaderX = {
+  readAsArrayBuffer: (filesInputData: FileReaderXInput) =>
+    defaultFileReaderXService.readFilesInputData(filesInputData, 'readAsArrayBuffer'),
+
+  readAsBinaryString: (filesInputData: FileReaderXInput) =>
+    defaultFileReaderXService.readFilesInputData(filesInputData, 'readAsBinaryString'),
+
+  readAsDataURL: (filesInputData: FileReaderXInput) =>
+    defaultFileReaderXService.readFilesInputData(filesInputData, 'readAsDataURL'),
+
+  readAsText: (filesInputData: FileReaderXInput, encoding = 'utf-8') =>
+    defaultFileReaderXService.readFilesInputData(filesInputData, 'readAsText', encoding),
+
+  readFile: (
+    file: Blob | File,
+    readFileAs: FileReadMethod = 'readAsDataURL',
+    encoding = 'utf-8'
+  ) => defaultFileReaderXService.readFile(file, readFileAs, encoding),
+
+  readFilesInputData: (
+    filesInputData: FileReaderXInput = [],
+    readFileAs: FileReadMethod = 'readAsDataURL',
+    encoding = 'utf-8'
+  ) => defaultFileReaderXService.readFilesInputData(filesInputData, readFileAs, encoding)
+};
+
+export const {
+  readAsArrayBuffer,
+  readAsBinaryString,
+  readAsDataURL,
+  readAsText,
+  readFile,
+  readFilesInputData
+} = fileReaderX;
+
+// Automatically bind to window.fileReaderX if running in browser
+if (typeof window !== 'undefined') {
+  (window as any).fileReaderX = fileReaderX;
 }

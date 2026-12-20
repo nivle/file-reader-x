@@ -8,9 +8,8 @@ describe('FileReaderXComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ FileReaderXComponent ]
-    })
-    .compileComponents();
+      imports: [FileReaderXComponent]
+    }).compileComponents();
   });
 
   beforeEach(() => {

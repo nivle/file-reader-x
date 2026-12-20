@@ -1,9 +1,6 @@
 {
     "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
-    "dest": "../../dist/file-reader-x",
-    "assets": [
-        "./dist"
-    ],
+    "dest": "../../projects/file-reader-x/dist",
     "lib": {
         "entryFile": "src/public-api.ts"
     }

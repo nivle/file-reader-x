@@ -3,6 +3,54 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
+    "file-reader-x-demo": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:application",
+          "options": {
+            "outputPath": "dist/file-reader-x-demo",
+            "index": "src/index.html",
+            "browser": "src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "tsConfig": "tsconfig.app.json",
+            "assets": [],
+            "styles": [
+              "src/styles.css"
+            ],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "file-reader-x-demo:build:production"
+            },
+            "development": {
+              "buildTarget": "file-reader-x-demo:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    },
     "file-reader-x": {
       "projectType": "library",
       "root": "projects/file-reader-x",
@@ -34,6 +82,5 @@
         }
       }
     }
-  },
-  "defaultProject": "file-reader-x"
+  }
 }

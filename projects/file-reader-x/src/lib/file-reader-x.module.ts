@@ -1,16 +1,8 @@
 import { NgModule } from '@angular/core';
 import { FileReaderXComponent } from './file-reader-x.component';
 
-
-
 @NgModule({
-  declarations: [
-    FileReaderXComponent
-  ],
-  imports: [
-  ],
-  exports: [
-    FileReaderXComponent
-  ]
+  imports: [FileReaderXComponent],
+  exports: [FileReaderXComponent]
 })
-export class FileReaderXModule { }
+export class FileReaderXModule {}
