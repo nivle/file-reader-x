@@ -34,7 +34,7 @@ interface ConsoleLogItem {
             </div>
             <div style="display: flex; gap: 8px;">
               <span style="font-size: 13px; font-weight: 500; background: #e2e8f0; color: #334155; padding: 4px 10px; border-radius: 6px;">
-                v3.2.1
+                v3.2.2
               </span>
               <span style="font-size: 13px; font-weight: 500; background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 6px;">
                 Angular 22 Ready
@@ -346,11 +346,11 @@ export class AppComponent implements AfterViewInit {
   }
 
   get htmlTabName(): string {
-    return this.importMode === 'angular' ? 'app.component.html' : 'index.html';
+    return this.importMode === 'angular' ? 'template (inline)' : 'index.html';
   }
 
   get jsTabName(): string {
-    return this.importMode === 'angular' ? 'app.component.ts' : 'index.js';
+    return this.importMode === 'angular' ? 'src/main.ts' : 'index.js';
   }
 
   get activeEngineLabel(): string {
@@ -367,7 +367,7 @@ export class AppComponent implements AfterViewInit {
       case 'js': return 'https://stackblitz.com/edit/file-reader-x?file=index.js';
       case 'cjs': return 'https://stackblitz.com/edit/file-reader-x-cjs?file=index.js';
       case 'esm': return 'https://stackblitz.com/edit/file-reader-x-esm?file=index.js';
-      case 'angular': return null;
+      case 'angular': return 'https://stackblitz.com/edit/stackblitz-starters-ubvxmk9p?file=src%2Fmain.ts';
     }
   }
 
@@ -537,30 +537,62 @@ async function executeMultipleFilesInputFunctions(){
 
       case 'angular':
         return `import { Component, ViewChild } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
 import { FileReaderXComponent } from 'file-reader-x';
 
 @Component({
-  selector: 'app-demo',
+  selector: 'app-root',
   imports: [FileReaderXComponent],
-  templateUrl: './app.component.html'
+  template: \`
+    <lib-file-reader-x #reader></lib-file-reader-x>
+
+    <p>Open browser console to see better results.</p>
+    <p>The results will be available after picking file(s).</p>
+
+    <input id="single-file-input" type="file" (change)="executeSingleInputFunctions()" />
+
+    <input id="multiple-files-input" type="file" multiple (change)="executeMultipleFilesInputFunctions()" />
+  \`
 })
-export class DemoComponent {
+export class AppComponent {
   @ViewChild('reader') reader!: FileReaderXComponent;
 
   async executeSingleInputFunctions() {
+    const singleFileInput = document.getElementById("single-file-input") as HTMLInputElement;
+    const file = singleFileInput.files![0];
+
+    console.log("readAsArrayBuffer: ", await this.reader.readAsArrayBuffer(file));
     console.log("readAsArrayBuffer: ", await this.reader.readAsArrayBuffer("single-file-input"));
+
+    console.log("readAsBinaryString: ", await this.reader.readAsBinaryString(file));
     console.log("readAsBinaryString: ", await this.reader.readAsBinaryString("single-file-input"));
+
+    console.log("readAsDataURL: ", await this.reader.readAsDataURL(file));
     console.log("readAsDataURL: ", await this.reader.readAsDataURL("single-file-input"));
+
+    console.log("readAsText: ", await this.reader.readAsText(file));
     console.log("readAsText: ", await this.reader.readAsText("single-file-input"));
   }
 
   async executeMultipleFilesInputFunctions() {
+    const multipleFilesInput = document.getElementById("multiple-files-input") as HTMLInputElement;
+    const files = Array.from(multipleFilesInput.files!);
+
+    console.log("readAsArrayBuffer: ", await this.reader.readAsArrayBuffer(files));
     console.log("readAsArrayBuffer: ", await this.reader.readAsArrayBuffer("multiple-files-input"));
+
+    console.log("readAsBinaryString: ", await this.reader.readAsBinaryString(files));
     console.log("readAsBinaryString: ", await this.reader.readAsBinaryString("multiple-files-input"));
+
+    console.log("readAsDataURL: ", await this.reader.readAsDataURL(files));
     console.log("readAsDataURL: ", await this.reader.readAsDataURL("multiple-files-input"));
+
+    console.log("readAsText: ", await this.reader.readAsText(files));
     console.log("readAsText: ", await this.reader.readAsText("multiple-files-input"));
   }
-}`;
+}
+
+bootstrapApplication(AppComponent);`;
     }
   }
 
