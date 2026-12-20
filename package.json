@@ -3,8 +3,8 @@
     "version": "0.0.0",
     "scripts": {
         "ng": "ng",
-        "dev": "ng build file-reader-x && ng serve file-reader-x-demo --host 0.0.0.0 --port 3000",
-        "start": "ng build file-reader-x && ng serve file-reader-x-demo --host 0.0.0.0 --port 3000",
+        "dev": "ng serve file-reader-x-demo",
+        "start": "ng serve file-reader-x-demo",
         "build": "ng build file-reader-x && ng build file-reader-x-demo",
         "build:lib": "ng build file-reader-x",
         "watch": "ng build file-reader-x --watch --configuration development",
